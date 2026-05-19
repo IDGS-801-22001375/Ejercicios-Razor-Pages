@@ -1,0 +1,228 @@
+﻿@page
+@model Arreglos.Pages.ArregloModel
+@{
+    ViewData["Title"] = "Arreglo Estadístico";
+}
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Arreglo Estadístico</title>
+    <style>
+            * {
+                margin: 0;
+                padding: 0;
+                box-sizing: border-box;
+            }
+
+            body {
+                font-family: Arial, sans-serif;
+                background: white;
+                color: black;
+                min-height: 100vh;
+                display: flex;
+                justify-content: center;
+                align-items: center;
+                padding: 20px;
+            }
+
+            .contenedor {
+                width: 100%;
+                max-width: 700px;
+                padding: 20px;
+                text-align: center;
+            }
+
+            h1 {
+                font-size: 2rem;
+                margin-bottom: 10px;
+            }
+
+            .subtitulo {
+                margin-bottom: 25px;
+                color: #555;
+            }
+
+            .seccion {
+                margin-bottom: 25px;
+                text-align: left;
+            }
+
+                .seccion h3 {
+                    margin-bottom: 12px;
+                }
+
+            .tabla-numeros {
+                display: flex;
+                flex-wrap: wrap;
+                gap: 8px;
+            }
+
+            .celda {
+                width: 48px;
+                height: 48px;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                border: 1px solid black;
+                border-radius: 6px;
+                background: white;
+                color: black;
+            }
+
+            .celda-normal,
+            .celda-mediana,
+            .celda-moda,
+            .celda-moda-mediana {
+                background: white;
+                color: black;
+                border: 1px solid black;
+            }
+
+            .tarjetas {
+                display: grid;
+                grid-template-columns: repeat(2, 1fr);
+                gap: 15px;
+            }
+
+            .tarjeta {
+                border: 1px solid black;
+                border-radius: 6px;
+                padding: 15px;
+                text-align: center;
+            }
+
+                .tarjeta .etiqueta {
+                    font-size: 0.9rem;
+                    margin-bottom: 6px;
+                }
+
+                .tarjeta .valor {
+                    font-size: 1.8rem;
+                    font-weight: bold;
+                }
+
+                .tarjeta .detalle {
+                    font-size: 0.9rem;
+                    margin-top: 5px;
+                }
+
+            .leyenda {
+                display: flex;
+                flex-wrap: wrap;
+                gap: 15px;
+                margin-top: 15px;
+            }
+
+            .leyenda-item {
+                display: flex;
+                align-items: center;
+                gap: 6px;
+            }
+
+            .cuadro-leyenda {
+                width: 16px;
+                height: 16px;
+                border: 1px solid black;
+                background: white;
+            }
+
+            .btn-regenerar {
+                display: block;
+                width: 100%;
+                padding: 12px;
+                margin-top: 20px;
+                border: 1px solid black;
+                border-radius: 6px;
+                background: black;
+                color: white;
+                text-decoration: none;
+                text-align: center;
+            }
+
+            @@media (max-width: 480px) {
+                .tarjetas {
+                    grid-template-columns: 1fr;
+                }
+
+                .celda {
+                    width: 42px;
+                    height: 42px;
+                }
+            }
+    </style>
+</head>
+<body>
+    <div class="contenedor">
+        <h1>Arreglo Estadístico</h1>
+        <p class="subtitulo">20 números enteros aleatorios entre 0 y 100</p>
+
+        <!-- Arreglo Original -->
+        <div class="seccion">
+            <h3>Arreglo Original</h3>
+            <div class="tabla-numeros">
+                @foreach (int num in Model.Numeros)
+                {
+                    <div class="celda celda-normal">@num</div>
+                }
+            </div>
+        </div>
+
+        <!-- Estadísticas -->
+        <div class="seccion">
+            <h3>Estadísticas</h3>
+            <div class="tarjetas">
+                <div class="tarjeta">
+                    <div class="etiqueta">Suma</div>
+                    <div class="valor">@Model.Suma</div>
+                </div>
+                <div class="tarjeta">
+                    <div class="etiqueta">Promedio</div>
+                    <div class="valor">@Model.Promedio.ToString("F2")</div>
+                </div>
+                <div class="tarjeta">
+                    <div class="etiqueta">Moda</div>
+                    <div class="valor" style="font-size:1.1rem;">
+                        @string.Join(", ", Model.Modas)
+                    </div>
+                    <div class="detalle">
+                        @(Model.Modas.Count == Model.Numeros.Distinct().Count()
+                            ? "Sin moda (todos distintos)"
+                            : $"Se repite {Model.FrecuenciaModa} veces")
+                    </div>
+                </div>
+                <div class="tarjeta">
+                    <div class="etiqueta">Mediana</div>
+                    <div class="valor">@Model.Mediana.ToString("F1")</div>
+                    <div class="detalle">@Model.DetalleMediana</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Arreglo Ordenado -->
+        <div class="seccion">
+            <h3>Arreglo Ordenado</h3>
+            <div class="tabla-numeros">
+                @for (int i = 0; i < Model.NumerosOrdenados.Count; i++)
+                {
+                    int num = Model.NumerosOrdenados[i];
+                    bool esModa = Model.Modas.Contains(num) && Model.FrecuenciaModa > 1;
+                    bool esMediana = (i == 9 || i == 10);
+                    string clase = "";
+
+                    if (esModa && esMediana) clase = "celda-moda-mediana";
+                    else if (esModa) clase = "celda-moda";
+                    else if (esMediana) clase = "celda-mediana";
+                    else clase = "celda-normal";
+
+                    <div class="celda @clase">@num</div>
+                }
+            </div>
+        </div>
+
+        <a href="/arreglo" class="btn-regenerar">Generar Nuevo Arreglo</a>
+    </div>
+</body>
+</html>

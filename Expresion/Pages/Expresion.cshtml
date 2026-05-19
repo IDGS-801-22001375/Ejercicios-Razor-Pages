@@ -1,0 +1,198 @@
+﻿@page
+@model Expresion.Pages.ExpresionModel
+@{
+    ViewData["Title"] = "Binomio de Newton";
+}
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Binomio de Newton</title>
+    <style>
+            * {
+                margin: 0;
+                padding: 0;
+                box-sizing: border-box;
+            }
+
+            body {
+                font-family: Arial, sans-serif;
+                background: white;
+                color: black;
+                min-height: 100vh;
+                display: flex;
+                justify-content: center;
+                align-items: center;
+            }
+
+            .contenedor {
+                width: 100%;
+                max-width: 600px;
+                padding: 20px;
+                text-align: center;
+            }
+
+            h1 {
+                font-size: 2rem;
+                margin-bottom: 15px;
+            }
+
+            .formula-principal {
+                border: 1px solid black;
+                padding: 12px;
+                border-radius: 6px;
+                margin-bottom: 25px;
+                font-family: monospace;
+            }
+
+            .grilla-inputs {
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                gap: 15px;
+                margin-bottom: 20px;
+            }
+
+            label {
+                display: block;
+                text-align: left;
+                margin-bottom: 6px;
+            }
+
+            input[type="number"] {
+                width: 100%;
+                padding: 12px;
+                border: 1px solid black;
+                border-radius: 6px;
+                background: white;
+                color: black;
+            }
+
+            button[type="submit"] {
+                width: 100%;
+                padding: 12px;
+                border: 1px solid black;
+                background: black;
+                color: white;
+                border-radius: 6px;
+                cursor: pointer;
+            }
+
+            .resultado {
+                margin-top: 25px;
+                text-align: left;
+            }
+
+                .resultado h3 {
+                    margin-bottom: 10px;
+                }
+
+            .expresion {
+                border: 1px solid black;
+                padding: 12px;
+                border-radius: 6px;
+                margin-bottom: 20px;
+                font-family: monospace;
+                word-break: break-word;
+            }
+
+            table {
+                width: 100%;
+                border-collapse: collapse;
+            }
+
+            th,
+            td {
+                border: 1px solid black;
+                padding: 10px;
+                text-align: center;
+            }
+
+            th {
+                background: black;
+                color: white;
+            }
+
+            .error-msg {
+                color: black;
+                margin-bottom: 10px;
+            }
+    </style>
+</head>
+<body>
+    <div class="contenedor">
+        <h1>Binomio de Newton</h1>
+        <div class="formula-principal">(ax + by)ⁿ = Σ C(n,k) · (ax)^(n-k) · (by)^k</div>
+
+        <form method="post">
+            <div class="grilla-inputs">
+                <div>
+                    <label for="valA">Valor de a:</label>
+                    <input type="number" id="valA" name="ValA" value="@Model.ValA" placeholder="Ej: 2" />
+                </div>
+                <div>
+                    <label for="valB">Valor de b:</label>
+                    <input type="number" id="valB" name="ValB" value="@Model.ValB" placeholder="Ej: 3" />
+                </div>
+                <div>
+                    <label for="valX">Valor de x:</label>
+                    <input type="number" id="valX" name="ValX" value="@Model.ValX" placeholder="Ej: 1" />
+                </div>
+                <div>
+                    <label for="valY">Valor de y:</label>
+                    <input type="number" id="valY" name="ValY" value="@Model.ValY" placeholder="Ej: 1" />
+                </div>
+                <div>
+                    <label for="valN">Exponente n:</label>
+                    <input type="number" id="valN" name="ValN" min="0" max="15"
+                           value="@Model.ValN" placeholder="Ej: 4" />
+                </div>
+            </div>
+
+            @if (!string.IsNullOrEmpty(Model.MensajeError))
+            {
+                <p class="error-msg">@Model.MensajeError</p>
+            }
+
+            <button type="submit">Calcular Expansión</button>
+        </form>
+
+        @if (Model.Calculado)
+        {
+            <div class="resultado">
+                <h3>Expansión del Binomio:</h3>
+                <div class="expresion">@Model.ExpresionTexto</div>
+
+                <table>
+                    <thead>
+                        <tr>
+                            <th>k</th>
+                            <th>C(n,k)</th>
+                            <th>(ax)^(n-k)</th>
+                            <th>(by)^k</th>
+                            <th>Término</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var termino in Model.Terminos)
+                        {
+                            <tr>
+                                <td>@termino.K</td>
+                                <td>@termino.Combinatorio</td>
+                                <td>@termino.PotenciaAX.ToString("G6")</td>
+                                <td>@termino.PotenciaBY.ToString("G6")</td>
+                                <td><strong>@termino.Valor.ToString("G6")</strong></td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+
+                <div class="expresion" style="margin-top:14px;">
+                    Resultado total = @Model.ResultadoTotal.ToString("G10")
+                </div>
+            </div>
+        }
+    </div>
+</body>
+</html>

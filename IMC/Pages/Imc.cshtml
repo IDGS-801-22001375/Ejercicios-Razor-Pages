@@ -1,0 +1,158 @@
+﻿@page
+@model IMC.Pages.ImcModel
+@{
+    ViewData["Title"] = "Calculadora IMC";
+}
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Calculadora IMC</title>
+    <style>
+            * {
+                margin: 0;
+                padding: 0;
+                box-sizing: border-box;
+            }
+
+            body {
+                font-family: Arial, sans-serif;
+                background: white;
+                color: black;
+                min-height: 100vh;
+                display: flex;
+                justify-content: center;
+                align-items: center;
+            }
+
+            .contenedor {
+                width: 100%;
+                max-width: 400px;
+                padding: 20px;
+                text-align: center;
+            }
+
+            h1 {
+                margin-bottom: 25px;
+                font-size: 2rem;
+            }
+
+            label {
+                display: block;
+                text-align: left;
+                margin-bottom: 6px;
+                margin-top: 15px;
+            }
+
+            input[type="number"] {
+                width: 100%;
+                padding: 12px;
+                border: 1px solid black;
+                border-radius: 6px;
+                background: white;
+                color: black;
+            }
+
+            button {
+                width: 100%;
+                padding: 12px;
+                margin-top: 20px;
+                border: 1px solid black;
+                background: black;
+                color: white;
+                border-radius: 6px;
+                cursor: pointer;
+            }
+
+            .resultado {
+                margin-top: 20px;
+                padding: 20px;
+                border: 1px solid black;
+                border-radius: 6px;
+            }
+
+            .imc-valor {
+                font-size: 2rem;
+                margin: 10px 0;
+                font-weight: bold;
+            }
+    </style>
+</head>
+<body>
+    <div class="contenedor">
+        <h1>Calculadora IMC</h1>
+        <p class="subtitulo">Índice de Masa Corporal</p>
+
+        <form method="post">
+            <label for="peso">Peso (kg):</label>
+            <input type="number" id="peso" name="Peso" step="0.1" min="1"
+                   value="@Model.Peso" placeholder="Ej: 70.5" required />
+
+            <label for="altura">Altura (m):</label>
+            <input type="number" id="altura" name="Altura" step="0.01" min="0.5" max="3"
+                   value="@Model.Altura" placeholder="Ej: 1.75" required />
+
+            @if (!string.IsNullOrEmpty(Model.MensajeError))
+            {
+                <p class="error-msg">@Model.MensajeError</p>
+            }
+
+            <button type="submit">Calcular IMC</button>
+        </form>
+
+        @if (Model.Calculado)
+        {
+            string clase = "";
+            string icono = "";
+            string recomendacion = "";
+
+            if (Model.Imc < 18)
+            {
+                clase = "peso-bajo";
+                icono = "🔵";
+                recomendacion = "Se recomienda aumentar la ingesta calórica con alimentos nutritivos y consultar a un médico o nutricionista.";
+            }
+            else if (Model.Imc < 25)
+            {
+                clase = "peso-normal";
+                icono = "✅";
+                recomendacion = "¡Excelente! Mantén una dieta equilibrada y realiza actividad física regularmente para conservar tu peso saludable.";
+            }
+            else if (Model.Imc < 27)
+            {
+                clase = "sobre-peso";
+                icono = "⚠️";
+                recomendacion = "Se recomienda mejorar los hábitos alimenticios, reducir alimentos procesados y aumentar la actividad física.";
+            }
+            else if (Model.Imc < 30)
+            {
+                clase = "obesidad-1";
+                icono = "🟠";
+                recomendacion = "Obesidad grado I: Es importante consultar a un médico. Reducir calorías y aumentar ejercicio aeróbico.";
+            }
+            else if (Model.Imc < 40)
+            {
+                clase = "obesidad-2";
+                icono = "🔴";
+                recomendacion = "Obesidad grado II: Se requiere atención médica urgente. Dieta supervisada y plan de ejercicio controlado.";
+            }
+            else
+            {
+                clase = "obesidad-3";
+                icono = "🚨";
+                recomendacion = "Obesidad grado III (mórbida): Busca atención médica inmediata. Puede requerirse intervención especializada.";
+            }
+
+            <div class="resultado @clase">
+                <div class="icono">@icono</div>
+                <h2>Tu IMC es:</h2>
+                <div class="imc-valor">@Model.Imc.ToString("F2")</div>
+                <div class="clasificacion">@Model.Clasificacion</div>
+                <p class="recomendacion">@recomendacion</p>
+            </div>
+        }
+    </div>
+</body>
+</html>

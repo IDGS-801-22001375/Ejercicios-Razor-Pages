@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="Arreglos/Arreglos.csproj" />
+  <Project Path="Cifrado/Cifrado.csproj" />
+  <Project Path="Expresion/Expresion.csproj" />
+  <Project Path="IMC/IMC.csproj" />
+</Solution>
